@@ -1,0 +1,296 @@
+Metadata-Version: 2.4
+Name: url-shortener
+Version: 1.0.0
+Summary: A simple URL shortener application
+Author-email: Candidate <candidate@example.com>
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Developers
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Programming Language :: Python :: 3.13
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.104.0
+Requires-Dist: uvicorn[standard]>=0.24.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.4.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.21.0; extra == "dev"
+Requires-Dist: httpx>=0.25.0; extra == "dev"
+
+# Сокращатель URL
+
+Простое приложение для сокращения ссылок, построенное на Python, FastAPI и SQLite3.
+
+## Возможности
+
+- **Сокращение URL**: Преобразование длинных URL в короткие, запоминающиеся ссылки
+- **Пользовательские короткие коды**: Создание пользовательских коротких кодов для ваших URL
+- **Сервис перенаправления**: Автоматическое перенаправление на оригинальные URL
+- **Статистика**: Отслеживание количества переходов и просмотр статистики URL
+- **Удаление**: Удаление коротких ссылок, когда они больше не нужны
+- **Логирование**: Комплексное логирование всех операций
+- **RESTful API**: Чистый и хорошо документированный API
+
+## Требования
+
+- Python 3.12+
+- pip (менеджер пакетов Python)
+
+## Установка
+
+1. Склонируйте или скачайте файлы проекта
+2. Перейдите в директорию проекта
+3. Установите зависимости:
+
+```bash
+pip install -e .
+```
+
+Для разработки с тестовыми зависимостями:
+
+```bash
+pip install -e ".[dev]"
+```
+
+## Запуск приложения
+
+### Способ 1: Прямой запуск Python
+
+```bash
+python -m src.main
+```
+
+### Способ 2: Использование Uvicorn
+
+```bash
+uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Приложение начнет работать на `http://localhost:8000`
+
+## Эндпоинты API
+
+### 1. Создать короткую ссылку
+
+**POST** `/shorten`
+
+Создать короткую ссылку для данного длинного URL.
+
+**Тело запроса:**
+```json
+{
+    "url": "https://example.com/very/long/url",
+    "custom_code": "optional-custom-code"
+}
+```
+
+**Ответ:**
+```json
+{
+    "short_url": "http://localhost:8000/abc123"
+}
+```
+
+**Коды статуса:**
+- `200`: Успех
+- `400`: Недействительный URL или создание не удалось
+- `409`: Пользовательский код уже существует
+- `422`: Ошибка валидации
+
+### 2. Перенаправить на оригинальный URL
+
+**GET** `/{code}`
+
+Перенаправить на оригинальный URL, связанный с коротким кодом.
+
+**Ответ:**
+- HTTP 302 перенаправление на оригинальный URL
+
+**Коды статуса:**
+- `302`: Успешное перенаправление
+- `404`: Короткая ссылка не найдена
+
+### 3. Удалить короткую ссылку
+
+**DELETE** `/{code}`
+
+Удалить короткую ссылку.
+
+**Ответ:**
+```json
+{
+    "message": "Короткая ссылка успешно удалена"
+}
+```
+
+**Коды статуса:**
+- `200`: Успешно удалено
+- `404`: Короткая ссылка не найдена
+
+### 4. Получить статистику URL
+
+**GET** `/{code}/stats`
+
+Получить статистику для короткой ссылки.
+
+**Ответ:**
+```json
+{
+    "original_url": "https://example.com/very/long/url",
+    "short_code": "abc123",
+    "access_count": 5,
+    "created_at": "2024-01-01 12:00:00",
+    "last_accessed": "2024-01-01 15:30:00",
+    "custom_code": false
+}
+```
+
+**Коды статуса:**
+- `200`: Успех
+- `404`: Короткая ссылка не найдена
+
+### 5. Информация об API
+
+**GET** `/`
+
+Получить информацию о доступных эндпоинтах.
+
+**Ответ:**
+```json
+{
+    "message": "API Сокращателя URL",
+    "version": "1.0.0",
+    "endpoints": {
+        "POST /shorten": "Создать короткую ссылку",
+        "GET /{code}": "Перенаправить на оригинальный URL",
+        "DELETE /{code}": "Удалить короткую ссылку",
+        "GET /{code}/stats": "Получить статистику URL"
+    }
+}
+```
+
+## Тестирование
+
+Запустите набор тестов с помощью pytest:
+
+```bash
+pytest
+```
+
+Для более подробного вывода:
+
+```bash
+pytest -v
+```
+
+Для запуска конкретных тестовых файлов:
+
+```bash
+pytest tests/test_database.py
+pytest tests/test_url_service.py
+pytest tests/test_api.py
+```
+
+## Структура проекта
+
+```
+url-shortener/
+├── src/
+│   ├── __init__.py
+│   ├── main.py              # Приложение FastAPI и эндпоинты
+│   ├── database.py          # Операции с базой данных SQLite
+│   └── url_service.py       # Бизнес-логика сокращения URL
+├── tests/
+│   ├── __init__.py
+│   ├── test_database.py     # Тесты базы данных
+│   ├── test_url_service.py  # Тесты сервиса URL
+│   └── test_api.py          # Тесты эндпоинтов API
+├── pyproject.toml           # Конфигурация проекта и зависимости
+└── README.md               # Этот файл
+```
+
+## База данных
+
+Приложение использует SQLite3 как базу данных. Файл базы данных (`url_shortener.db`) будет создан автоматически при запуске приложения.
+
+### Схема базы данных
+
+```sql
+CREATE TABLE urls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    original_url TEXT NOT NULL,
+    short_code TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    access_count INTEGER DEFAULT 0,
+    last_accessed TIMESTAMP,
+    custom_code BOOLEAN DEFAULT FALSE
+);
+```
+
+## Логирование
+
+Приложение логирует все важные операции, включая:
+- Создание и удаление URL
+- Попытки доступа и перенаправления
+- Операции с базой данных
+- Условия ошибок
+
+Формат лога: `TIMESTAMP - MODULE - LEVEL - MESSAGE`
+
+## Конфигурация
+
+Приложение можно настроить через переменные окружения или изменив исходный код:
+
+- Путь к базе данных: Измените параметр `db_path` в классе `Database`
+- Базовый URL: Измените `base_url` в классе `URLService`
+- Уровень логирования: Настройте конфигурацию логирования в `main.py`
+
+## Пример использования
+
+### Использование curl
+
+1. Создать короткую ссылку:
+```bash
+curl -X POST "http://localhost:8000/shorten" \
+     -H "Content-Type: application/json" \
+     -d '{"url": "https://example.com/very/long/path"}'
+```
+
+2. Доступ к короткой ссылке:
+```bash
+curl -L "http://localhost:8000/abc123"
+```
+
+3. Получить статистику:
+```bash
+curl "http://localhost:8000/abc123/stats"
+```
+
+4. Удалить ссылку:
+```bash
+curl -X DELETE "http://localhost:8000/abc123"
+```
+
+## Разработка
+
+### Добавление новых функций
+
+1. Добавьте бизнес-логику в `src/url_service.py`
+2. Обновите операции с базой данных в `src/database.py` при необходимости
+3. Добавьте новые эндпоинты в `src/main.py`
+4. Напишите тесты в директории `tests/`
+5. Обновите документацию в этом README
+
+### Стиль кода
+
+Проект следует рекомендациям PEP 8. Используйте линтер для обеспечения качества кода:
+
+```bash
+pip install flake8
+flake8 src/ tests/
+```
+
+## Лицензия
+
+Этот проект предоставлен как часть технического задания и предназначен для демонстрационных целей.
